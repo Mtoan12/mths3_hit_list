@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHS3 Monster Hitlist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #edf2f4;
+            --bg-grad-1: #f6f9fb;
+            --bg-grad-2: #e7eef2;
+            --card-bg: #fbfdfd;
+            --text-main: #1f2937;
+            --text-soft: #5f6b7a;
+            --accent: #0f766e;
+            --accent-soft: #d7f3ef;
+            --border: #d6dfe5;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: radial-gradient(circle at 10% 0%, var(--bg-grad-1) 0%, var(--bg-color) 45%, var(--bg-grad-2) 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px 16px 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin: 0 auto 24px;
+            max-width: 780px;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 10px;
+            z-index: 30;
+            margin: 0 auto 18px;
+            max-width: 980px;
+            background: rgba(248, 252, 253, 0.82);
+            border: 1px solid #d5e1e7;
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .toolbar-grid {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: 1.6fr 1fr 1fr auto;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--accent);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            margin: 0 0 12px;
+            letter-spacing: 0.02em;
+        }
+
+        .search-container {
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-size: 0.97rem;
+            outline: none;
+            box-sizing: border-box;
+            box-shadow: var(--shadow);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #searchInput:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
+        }
+
+        #searchInput::placeholder {
+            color: #8d99a6;
+        }
+
+        .toolbar-select {
+            width: 100%;
+            padding: 12px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-size: 0.92rem;
+            box-sizing: border-box;
+            box-shadow: var(--shadow);
+            outline: none;
+        }
+
+        .toolbar-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
+        }
+
+        .compact-toggle {
+            border: 1px solid #c6d9df;
+            background: #ffffff;
+            color: #205c57;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 11px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+            white-space: nowrap;
+        }
+
+        .compact-toggle:hover {
+            border-color: #96cfc6;
+            transform: translateY(-1px);
+        }
+
+        .compact-toggle.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ecfffd;
+        }
+
+        .results-meta {
+            max-width: 980px;
+            margin: 0 auto 12px;
+            color: var(--text-soft);
+            font-size: 0.9rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+            gap: 14px;
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        .grid-container.compact {
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 10px;
+        }
+
+        .grid-container.compact .monster-card {
+            padding: 11px;
+        }
+
+        .grid-container.compact .monster-name {
+            font-size: 1rem;
+        }
+
+        .grid-container.compact .info-label {
+            display: none;
+        }
+
+        .grid-container.compact .info-row {
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+        }
+
+        .grid-container.compact .location-text {
+            font-size: 0.78rem;
+        }
+
+        .grid-container.compact .elem-tag {
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        .monster-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .monster-card:hover {
+            transform: translateY(-2px);
+            border-color: #b6c8d2;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            gap: 8px;
+        }
+
+        .monster-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            color: #15202b;
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        .monster-rank {
+            background: var(--accent-soft);
+            border: 1px solid #bde6df;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: #0b5f58;
+            white-space: nowrap;
+        }
+
+        .info-row {
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+            line-height: 1.4;
+        }
+
+        .info-label {
+            color: var(--text-soft);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Tags hệ nguyên tố */
+        .elem-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: #1f2937;
+        }
+
+        .bg-fire {
+            background: #fde2dd;
+        }
+
+        .bg-water {
+            background: #d7ecff;
+        }
+
+        .bg-thunder {
+            background: #fef2bf;
+        }
+
+        .bg-ice {
+            background: #dff4ff;
+        }
+
+        .bg-dragon {
+            background: #e8ddff;
+        }
+
+        .bg-non {
+            background: #e8edf1;
+        }
+
+        .bg-attack {
+            background: #d9f5df;
+            color: #1f3a2f;
+        }
+
+        .location-text {
+            color: var(--text-soft);
+            font-style: italic;
+            font-size: 0.85rem;
+        }
+
+        .no-results {
+            text-align: center;
+            grid-column: 1 / -1;
+            font-size: 1rem;
+            color: var(--text-soft);
+            padding: 32px;
+            border: 1px dashed #c6d4dd;
+            border-radius: 12px;
+            background: #f8fbfd;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 16px 12px 28px;
+            }
+
+            .toolbar {
+                padding: 10px;
+                margin-bottom: 14px;
+            }
+
+            .toolbar-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .monster-card {
+                padding: 14px;
+            }
+
+            .monster-name {
+                font-size: 1.08rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>MHS3 Hitlist Database</h1>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-grid">
+            <input type="text" id="searchInput" placeholder="Tìm tên quái vật, hệ, hoặc địa điểm...">
+            <select id="rankFilter" class="toolbar-select">
+                <option value="">Tất cả Rank</option>
+            </select>
+            <select id="elementFilter" class="toolbar-select">
+                <option value="">Tất cả hệ</option>
+            </select>
+            <button id="compactToggle" class="compact-toggle" type="button" aria-pressed="false">Compact: Off</button>
+        </div>
+    </div>
+
+    <div class="results-meta" id="resultsMeta"></div>
+
+    <div class="grid-container" id="monsterGrid">
+    </div>
+
+    <script>
+        // Dán trực tiếp JSON output từ crawler_simple.js vào đây
+        const monstersData = [
+            {
+                "name": "Velocidrome",
+                "rank": "Rank 1",
+                "locations": [
+                    "Sunpetal Plains"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Ice",
+                        "Fire"
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Chatacabra",
+                "rank": "Rank 1",
+                "locations": [
+                    "Broadleaf Basin",
+                    "Blightstone Woods"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Gypceros",
+                "rank": "Rank 2",
+                "locations": [
+                    "Sunpetal Plains",
+                    "Blightstone Woods"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Fire",
+                        "Ice"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Yian Kut-Ku",
+                "rank": "Rank 2",
+                "locations": [
+                    "Sunpetal Plains",
+                    "Mirror Lake"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Ice",
+                        "Thunder"
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Royal Ludroth",
+                "rank": "Rank 2",
+                "locations": [
+                    "Sunpetal Plains",
+                    "Mirror Lake"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Fire",
+                        "Thunder"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Nerscylla",
+                "rank": "Rank 3",
+                "locations": [
+                    "Sunpetal Plains",
+                    "Blightstone Woods"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Fire",
+                        ""
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Tobi-Kadachi",
+                "rank": "Rank 3",
+                "locations": [
+                    "Broadleaf Basin"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Water",
+                        "Fire"
+                    ],
+                    "attackPattern": "Speed (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Paolumu",
+                "rank": "Rank 3",
+                "locations": [
+                    "Blightstone Woods"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Fire",
+                        ""
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Rathian",
+                "rank": "Rank 4",
+                "locations": [
+                    "Sunpetal Plains"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Dragon",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Anjanath",
+                "rank": "Rank 4",
+                "locations": [
+                    "Broadleaf Basin"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Plesioth",
+                "rank": "Rank 4",
+                "locations": [
+                    "Mirror Lake"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Thunder",
+                        "Fire"
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Green Plesioth",
+                "rank": "Rank 5",
+                "locations": [
+                    "Mirror Lake"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Thunder",
+                        "Fire"
+                    ],
+                    "attackPattern": "Speed (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Lagiacrus",
+                "rank": "Rank 5",
+                "locations": [
+                    "Mirror Lake"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Fire",
+                        "Dragon"
+                    ],
+                    "attackPattern": "Power (Transforms to Speed/Technical)"
+                }
+            },
+            {
+                "name": "Astalos",
+                "rank": "Rank 5",
+                "locations": [
+                    "Mirror Lake"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Ice",
+                        "Water"
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Namielle",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mirror Lake"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Fire",
+                        "Dragon"
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed/Power)"
+                }
+            },
+            {
+                "name": "Great Izuchi",
+                "rank": "Rank 1",
+                "locations": [
+                    "Howlinyowl Forest"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Arzuros",
+                "rank": "Rank 2",
+                "locations": [
+                    "Cataracts"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Fire",
+                        "Ice"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Aknosom",
+                "rank": "Rank 3",
+                "locations": [
+                    "Mt. Canalta"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        ""
+                    ],
+                    "attackPattern": "Technical (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Pukei-Pukei",
+                "rank": "Rank 3",
+                "locations": [
+                    "Cataracts",
+                    "Howlinyowl Forest"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed/Power)"
+                }
+            },
+            {
+                "name": "Purple Ludroth",
+                "rank": "Rank 3",
+                "locations": [
+                    "Cataracts"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Fire",
+                        "Thunder"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Tetranadon",
+                "rank": "Rank 3",
+                "locations": [
+                    "Cataracts"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Thunder",
+                        "Fire"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Bishaten",
+                "rank": "Rank 3",
+                "locations": [
+                    "Howlinyowl Forest",
+                    "Blessing Hill"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Ice",
+                        "Fire"
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Khezu",
+                "rank": "Rank 3",
+                "locations": [
+                    "Frozen Grotto"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Fire"
+                    ],
+                    "attackPattern": "Technical (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Garangolm",
+                "rank": "Rank 4",
+                "locations": [
+                    "Mt. Canalta"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Power (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Yian Garuga",
+                "rank": "Rank 4",
+                "locations": [
+                    "Mt. Canalta",
+                    "Howlinyowl Forest"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Technical (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Somnacanth",
+                "rank": "Rank 4",
+                "locations": [
+                    "Cataracts",
+                    "Frozen Grotto"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Thunder",
+                        "Fire"
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed/Speed)"
+                }
+            },
+            {
+                "name": "Nargacuga",
+                "rank": "Rank 4",
+                "locations": [
+                    "Blessing Hill"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Red Khezu",
+                "rank": "Rank 4",
+                "locations": [
+                    "Frozen Grotto"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Water"
+                    ],
+                    "attackPattern": "Technical (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Canyne",
+                "rank": "Rank 5",
+                "locations": [
+                    "Blessing Hill"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Water",
+                        ""
+                    ],
+                    "attackPattern": "Speed"
+                }
+            },
+            {
+                "name": "Mizutsune",
+                "rank": "Rank 5",
+                "locations": [
+                    "Frozen Grotto"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Seregios",
+                "rank": "Rank 6",
+                "locations": [
+                    "Mt. Canalta"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Kulu-Ya-Ku",
+                "rank": "Rank 2",
+                "locations": [
+                    "Colossal Dragon Remains"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Technical (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Barroth",
+                "rank": "Rank 3",
+                "locations": [
+                    "Colossal Dragon Remains"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Fire",
+                        "Ice"
+                    ],
+                    "attackPattern": "Speed (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Shrouded Nerscylla",
+                "rank": "Rank 4",
+                "locations": [
+                    "Rococo Rocks"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Fire",
+                        "Ice"
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Blood Orange Bishaten",
+                "rank": "Rank 4",
+                "locations": [
+                    "Bountiful Dunes"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Almudron",
+                "rank": "Rank 5",
+                "locations": [
+                    "Colossal Dragon Remains"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Fire",
+                        "Ice"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical/Speed)"
+                }
+            },
+            {
+                "name": "Tigrex",
+                "rank": "Rank 5",
+                "locations": [
+                    "Colossal Dragon Remains"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Diablos",
+                "rank": "Rank 5",
+                "locations": [
+                    "Rococo Rocks"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Ice",
+                        "Water"
+                    ],
+                    "attackPattern": "Power (Transforms to Speed/Speed)"
+                }
+            },
+            {
+                "name": "Gravios",
+                "rank": "Rank 5",
+                "locations": [
+                    "Rococo Rocks"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        "Dragon"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Glavenus",
+                "rank": "Rank 5",
+                "locations": [
+                    "Rococo Rocks"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Speed (Transforms to Technical/Power)"
+                }
+            },
+            {
+                "name": "Zinogre",
+                "rank": "Rank 5",
+                "locations": [
+                    "Rococo Rocks"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Ice",
+                        "Water"
+                    ],
+                    "attackPattern": "Speed (Transforms to Technical/Power)"
+                }
+            },
+            {
+                "name": "Ajarakan",
+                "rank": "Rank 5",
+                "locations": [
+                    "Bountiful Dunes"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Technical (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Odogaron",
+                "rank": "Rank 5",
+                "locations": [
+                    "Death's Maw"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Ice",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Speed/Power)"
+                }
+            },
+            {
+                "name": "Rakna-Kadaki",
+                "rank": "Rank 5",
+                "locations": [
+                    "Death's Maw"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Ice",
+                        "Water"
+                    ],
+                    "attackPattern": "Technical (Transforms to Technical/Speed)"
+                }
+            },
+            {
+                "name": "Black Diablos",
+                "rank": "Rank 6",
+                "locations": [
+                    "Rococo Rocks",
+                    "Death's Maw"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Ice",
+                        "Water"
+                    ],
+                    "attackPattern": "Power (Transforms to Speed/Speed)"
+                }
+            },
+            {
+                "name": "Espinas",
+                "rank": "Rank 6",
+                "locations": [
+                    "Bountiful Dunes"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Ice",
+                        "Dragon"
+                    ],
+                    "attackPattern": "Power (Transforms to Speed/Power)"
+                }
+            },
+            {
+                "name": "Black Gravios",
+                "rank": "Rank 6",
+                "locations": [
+                    "Bountiful Dunes",
+                    "Death's Maw"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        "Dragon"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Rey Dau",
+                "rank": "Rank 6",
+                "locations": [
+                    "Death's Maw"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Ice",
+                        "Water"
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Blangonga",
+                "rank": "Rank 3",
+                "locations": [
+                    "Glacial Caps"
+                ],
+                "combatProfile": {
+                    "element": "Ice",
+                    "weaknesses": [
+                        "Fire",
+                        "Thunder"
+                    ],
+                    "attackPattern": "Power (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Legiana",
+                "rank": "Rank 4",
+                "locations": [
+                    "Glacial Caps"
+                ],
+                "combatProfile": {
+                    "element": "Ice",
+                    "weaknesses": [
+                        "Thunder",
+                        "Fire"
+                    ],
+                    "attackPattern": "Speed (Transforms to Power/Technical)"
+                }
+            },
+            {
+                "name": "Barioth",
+                "rank": "Rank 4",
+                "locations": [
+                    "Glacial Caps"
+                ],
+                "combatProfile": {
+                    "element": "Ice",
+                    "weaknesses": [
+                        "Fire",
+                        "Thunder"
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Jade Barroth",
+                "rank": "Rank 4",
+                "locations": [
+                    "Old Capital Road"
+                ],
+                "combatProfile": {
+                    "element": "Ice",
+                    "weaknesses": [
+                        "Fire",
+                        "Thunder"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical)"
+                }
+            },
+            {
+                "name": "Lunagaron",
+                "rank": "Rank 5",
+                "locations": [
+                    "Old Capital Road"
+                ],
+                "combatProfile": {
+                    "element": "Ice",
+                    "weaknesses": [
+                        "Fire",
+                        "Thunder"
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Goss Harag",
+                "rank": "Rank 5",
+                "locations": [
+                    "Old Capital Road"
+                ],
+                "combatProfile": {
+                    "element": "Ice",
+                    "weaknesses": [
+                        "Fire",
+                        "Thunder"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical/Speed)"
+                }
+            },
+            {
+                "name": "Rathalos",
+                "rank": "Rank 5",
+                "locations": [
+                    "Sacrosanctum/Lazlion"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Dragon",
+                        ""
+                    ],
+                    "attackPattern": "Power (Transforms to Technical/Speed)"
+                }
+            },
+            {
+                "name": "Brachydios",
+                "rank": "Rank 6",
+                "locations": [
+                    "Glacial Caps"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Power (Transforms to Speed/Power)"
+                }
+            },
+            {
+                "name": "Magnamalo",
+                "rank": "Rank 6",
+                "locations": [
+                    "Old Capital Road"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Power/Technical)"
+                }
+            },
+            {
+                "name": "Ebony Odogaron",
+                "rank": "Rank 6",
+                "locations": [
+                    "Sacrosanctum/Lazlion"
+                ],
+                "combatProfile": {
+                    "element": "Dragon",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Speed (Transforms to Speed/Power)"
+                }
+            },
+            {
+                "name": "Arkveld",
+                "rank": "Rank 6",
+                "locations": [
+                    "Sacrosanctum/Lazlion"
+                ],
+                "combatProfile": {
+                    "element": "Dragon",
+                    "weaknesses": [
+                        "Dragon"
+                    ],
+                    "attackPattern": "Technical (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Velkhana",
+                "rank": "Rank 7",
+                "locations": [
+                    "Glacial Caps"
+                ],
+                "combatProfile": {
+                    "element": "Ice",
+                    "weaknesses": [
+                        "Fire",
+                        "Dragon"
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed/Power)"
+                }
+            },
+            {
+                "name": "Deviljho",
+                "rank": "Rank 7",
+                "locations": [
+                    "Sacrosanctum/Lazlion"
+                ],
+                "combatProfile": {
+                    "element": "Dragon",
+                    "weaknesses": [
+                        "Dragon",
+                        ""
+                    ],
+                    "attackPattern": "Power (Transforms to Speed/Power)"
+                }
+            },
+            {
+                "name": "Malzeno",
+                "rank": "Rank 7",
+                "locations": [
+                    "Sacrosanctum/Lazlion"
+                ],
+                "combatProfile": {
+                    "element": "Dragon",
+                    "weaknesses": [
+                        "Dragon"
+                    ],
+                    "attackPattern": "Speed (Transforms to Technical/Speed)"
+                }
+            },
+            {
+                "name": "Pink Rathian",
+                "rank": "Rank 5",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Dragon",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Power)"
+                }
+            },
+            {
+                "name": "Sand Barioth",
+                "rank": "Rank 5",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Ice",
+                        ""
+                    ],
+                    "attackPattern": "Technical (Transforms to Speed)"
+                }
+            },
+            {
+                "name": "Azure Rathalos",
+                "rank": "Rank 6",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Dragon",
+                        "Ice"
+                    ],
+                    "attackPattern": "Power (Transforms to Technical/Speed)"
+                }
+            },
+            {
+                "name": "Brute Tigrex",
+                "rank": "Rank 6",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Water",
+                        ""
+                    ],
+                    "attackPattern": "Power (Transforms to Speed/Mutation)"
+                }
+            },
+            {
+                "name": "Deadeye Yian Garuga",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Mutation"
+                }
+            },
+            {
+                "name": "Dreadqueen Rathian",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Thunder",
+                        "Ice"
+                    ],
+                    "attackPattern": "Speed (Transforms to Mutation)"
+                }
+            },
+            {
+                "name": "Boltreaver Astalos",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Ice",
+                        "Water"
+                    ],
+                    "attackPattern": "Technical (Transforms to Mutation)"
+                }
+            },
+            {
+                "name": "Silverwind Nargacuga",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Non-Elemental",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Mutation)"
+                }
+            },
+            {
+                "name": "Hellblade Glavenus",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Water",
+                        "Ice"
+                    ],
+                    "attackPattern": "Speed (Transforms to Mutation)"
+                }
+            },
+            {
+                "name": "Thunderlord Zinogre",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Thunder",
+                    "weaknesses": [
+                        "Ice",
+                        "Water"
+                    ],
+                    "attackPattern": "Power (Transforms to Mutation)"
+                }
+            },
+            {
+                "name": "Dreadking Rathalos",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Fire",
+                    "weaknesses": [
+                        "Dragon",
+                        ""
+                    ],
+                    "attackPattern": "Power (Transforms to Mutation)"
+                }
+            },
+            {
+                "name": "Soulseer Mizutsune",
+                "rank": "Rank 7",
+                "locations": [
+                    "Mutation Trigger"
+                ],
+                "combatProfile": {
+                    "element": "Water",
+                    "weaknesses": [
+                        "Thunder",
+                        ""
+                    ],
+                    "attackPattern": "Speed (Transforms to Mutation)"
+                }
+            }
+        ]
+
+        console.log(monstersData.length + ' monsters loaded.');
+
+        const grid = document.getElementById('monsterGrid');
+        const searchInput = document.getElementById('searchInput');
+        const rankFilter = document.getElementById('rankFilter');
+        const elementFilter = document.getElementById('elementFilter');
+        const compactToggle = document.getElementById('compactToggle');
+        const resultsMeta = document.getElementById('resultsMeta');
+        let compactMode = false;
+
+        function populateFilters() {
+            const ranks = [...new Set(monstersData.map(m => m.rank).filter(Boolean))]
+                .sort((a, b) => Number(a.replace(/\D+/g, '')) - Number(b.replace(/\D+/g, '')));
+
+            const elements = [...new Set(monstersData.map(m => (m.combatProfile?.element || '').trim()).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b));
+
+            ranks.forEach(rank => rankFilter.insertAdjacentHTML('beforeend', `<option value="${rank}">${rank}</option>`));
+            elements.forEach(element => elementFilter.insertAdjacentHTML('beforeend', `<option value="${element}">${element}</option>`));
+        }
+
+        // Hàm lấy class màu sắc cho hệ nguyên tố
+        function getElementClass(elem) {
+            const e = elem.toLowerCase();
+            if (e.includes('fire')) return 'bg-fire';
+            if (e.includes('water')) return 'bg-water';
+            if (e.includes('thunder')) return 'bg-thunder';
+            if (e.includes('ice')) return 'bg-ice';
+            if (e.includes('dragon')) return 'bg-dragon';
+            return 'bg-non';
+        }
+
+        // Hàm render giao diện
+        function renderMonsters(data) {
+            grid.innerHTML = '';
+            resultsMeta.textContent = `Hiển thị ${data.length} / ${monstersData.length} quái vật`;
+
+            if (data.length === 0) {
+                grid.innerHTML = '<div class="no-results">Không tìm thấy quái vật nào phù hợp!</div>';
+                return;
+            }
+
+            data.forEach(m => {
+                const profile = m.combatProfile || {};
+
+                // Tạo các tag điểm yếu
+                const weaknessTags = (profile.weaknesses || []).filter(w => w && w.trim()).map(w =>
+                    `<span class="elem-tag ${getElementClass(w)}">${w}</span>`
+                ).join('');
+
+                const cardHtml = `
+                    <div class="monster-card">
+                        <div class="card-header">
+                            <h3 class="monster-name">${m.name}</h3>
+                            <span class="monster-rank">${m.rank}</span>
+                        </div>
+                        
+                        <div class="info-row location-text">
+                            📍 ${m.locations.join(', ')}
+                        </div>
+
+                        <div class="info-row">
+                            <span class="info-label">Nguyên tố (Element)</span>
+                            <span class="elem-tag ${getElementClass(profile.element || '')}">${profile.element || 'N/A'}</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="info-label">Điểm yếu (Weaknesses)</span>
+                            ${weaknessTags}
+                        </div>
+
+                        <div class="info-row" style="margin-top: 15px;">
+                            <span class="info-label">Đòn tấn công (Pattern)</span>
+                            <span class="elem-tag bg-attack">⚔️ ${profile.attackPattern || 'N/A'}</span>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        function applyFilters() {
+            const term = searchInput.value.toLowerCase().trim();
+            const selectedRank = rankFilter.value;
+            const selectedElement = elementFilter.value;
+
+            const filtered = monstersData.filter(m => {
+                const profile = m.combatProfile || {};
+                const weaknessesText = (profile.weaknesses || []).filter(w => w && w.trim()).join(' ').toLowerCase();
+                const matchesTerm =
+                    m.name.toLowerCase().includes(term) ||
+                    (profile.element || '').toLowerCase().includes(term) ||
+                    (profile.attackPattern || '').toLowerCase().includes(term) ||
+                    m.locations.join(' ').toLowerCase().includes(term) ||
+                    weaknessesText.includes(term);
+
+                const matchesRank = !selectedRank || m.rank === selectedRank;
+                const matchesElement = !selectedElement || (profile.element || '') === selectedElement;
+
+                return matchesTerm && matchesRank && matchesElement;
+            });
+
+            renderMonsters(filtered);
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+        rankFilter.addEventListener('change', applyFilters);
+        elementFilter.addEventListener('change', applyFilters);
+
+        compactToggle.addEventListener('click', () => {
+            compactMode = !compactMode;
+            grid.classList.toggle('compact', compactMode);
+            compactToggle.classList.toggle('active', compactMode);
+            compactToggle.setAttribute('aria-pressed', String(compactMode));
+            compactToggle.textContent = compactMode ? 'Compact: On' : 'Compact: Off';
+        });
+
+        // Render lần đầu
+        populateFilters();
+        applyFilters();
+    </script>
+</body>
+
+</html>
